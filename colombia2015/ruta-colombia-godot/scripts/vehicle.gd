@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 
 func _push_audio(delta: float) -> void:
 	if playback == null: return
-	var frames := min(playback.get_frames_available(), 256)
+	var frames: int = mini(playback.get_frames_available(), 256)
 	var frequency: float = 38.0 + velocity.length() * 2.5
 	for i in range(frames):
 		audio_phase = fmod(audio_phase + frequency * delta / max(1.0, float(frames)), 1.0)
