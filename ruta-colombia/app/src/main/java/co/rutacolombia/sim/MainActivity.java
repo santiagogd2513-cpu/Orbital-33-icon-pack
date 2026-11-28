@@ -56,7 +56,7 @@ public final class MainActivity extends Activity implements Choreographer.FrameC
         active=false;scheduler.removeFrameCallback(this);paused=true;vehicle.clearInputs();
         if(soundscape!=null)soundscape.stop();save();super.onPause();
     }
-    @Override protected void onDestroy() { scheduler.removeFrameCallback(this);if(graphics!=null)graphics.destroy();super.onDestroy(); }
+    @Override protected void onDestroy() { scheduler.removeFrameCallback(this);if(soundscape!=null)soundscape.destroy();if(graphics!=null)graphics.destroy();super.onDestroy(); }
     @Override public void doFrame(long nanos) {
         if(!active)return;
         scheduler.postFrameCallback(this);

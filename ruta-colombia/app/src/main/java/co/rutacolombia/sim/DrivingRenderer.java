@@ -115,7 +115,7 @@ final class DrivingRenderer {
             // Dense geometry is kept close to the car; distant sectors use a contiguous,
             // coarser grid. The old 25x20 loop made 10 m holes between tiles, which showed
             // the pale clear color as a white checkerboard at speed.
-            int gridX=chunk<8?25:50, gridS=chunk<8?20:40;
+            int gridX=chunk<2?12:chunk<8?25:50, gridS=chunk<2?10:chunk<8?20:40;
             for(double s=start;s<start+1000;s+=gridS) {
                 for(double x=-600;x<600;x+=gridX) {
                     ground.quad(Mesh.p(x,Road.terrain(x,-s),-s),Mesh.p(x+gridX,Road.terrain(x+gridX,-s),-s),
@@ -213,6 +213,15 @@ final class DrivingRenderer {
         ty=Math.max(ty,Road.ground(tx,tz)+1);
         double alpha=cameraReady?1-Math.exp(-8*Math.max(.001,dt)):1;
         cameraX+=(tx-cameraX)*alpha;cameraY+=(ty-cameraY)*alpha;cameraZ+=(tz-cameraZ)*alpha;cameraReady=true;
+        // Keep the chase camera outside hills when the car leaves the road. Sample
+        // the segment from the vehicle to the requested camera position and lift it
+        // above the first terrain intersection instead of letting it clip through.
+        double safeY=cameraY;
+        for(int i=1;i<=10;i++) {
+            double q=i/10.0, sx=car.x+(cameraX-car.x)*q, sz=car.z+(cameraZ-car.z)*q;
+            safeY=Math.max(safeY,Road.ground(sx,sz)+1.15);
+        }
+        cameraY=safeY;
         camera.lookAt(cameraX,cameraY,cameraZ,car.x+dx*18,y+1.22,car.z+dz*18,0,1,0);
         long begin=System.nanoTime();
         if(renderer.beginFrame(swapChain,time)) {

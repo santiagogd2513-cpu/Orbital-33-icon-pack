@@ -56,8 +56,15 @@ public final class Vehicle {
             yawRate *= maxLateralAcceleration / lateralAcceleration;
         }
         yaw += yawRate * dt;
+        double oldX=x, oldZ=z, oldGround=Road.ground(x,z);
         x += Math.sin(yaw) * speed * dt;
         z -= Math.cos(yaw) * speed * dt;
+        // A small swept terrain test prevents tunnelling through steep off-road
+        // faces at high speed. The road remains driveable; hillside impacts bleed
+        // speed and leave the car on the last safe point.
+        if (!airborne && offRoad() && Road.ground(x,z)-oldGround > 1.2) {
+            x=oldX; z=oldZ; speed*=.22;
+        }
         updateJump(dt);
         distance += Math.abs(speed) * dt;
         // Only the preview has an end. It stops the vehicle and offers a restart in the HUD.
