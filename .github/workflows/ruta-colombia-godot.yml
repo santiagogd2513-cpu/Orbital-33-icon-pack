@@ -25,8 +25,10 @@ jobs:
           cp -r /tmp/templates/templates/* "$HOME/.local/share/godot/export_templates/4.6.stable/"
       - name: Install Android SDK and Java
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''
       - name: Install Android dependencies
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.1" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;28.1.13356709"
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.1" "cmake;3.10.2.4988404" "ndk;28.1.13356709"
       - name: Export APK
         run: |
           mkdir -p colombia2015/ruta-colombia-godot/build
