@@ -1,0 +1,9 @@
+.gradle/
+**/build/
+local.properties
+.tools/
+*.jks
+*.keystore
+__pycache__/
+app/src/main/assets/environment/*.ktx
+app/src/main/assets/materials/*.filamat

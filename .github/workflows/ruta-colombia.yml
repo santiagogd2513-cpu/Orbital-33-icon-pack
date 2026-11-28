@@ -1,0 +1,95 @@
+name: Ruta Colombia 2015 - Android
+on:
+  push:
+    branches:
+      - 'codex/nuevo-proyecto-20261127-bdyh7f'
+      - 'codex/ruta-colombia-*'
+    paths:
+      - 'ruta-colombia/**'
+      - '.github/workflows/ruta-colombia.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ruta-colombia-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: ruta-colombia
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android 37
+        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Gradle and wrapper verification
+        uses: gradle/actions/setup-gradle@v4
+      - name: Cache preview signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: ruta-colombia-preview-key-v1
+      - name: Compile Filament materials and HDR environment
+        run: ./tools/build_assets.sh
+      - name: Verify assets and route metadata
+        run: python3 tools/verify_project.py
+      - name: Physics tests, Android Lint and APK
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Validate and prepare APK
+        run: |
+          mkdir -p build/delivery
+          cp app/build/outputs/apk/debug/app-debug.apk "build/delivery/Ruta-Colombia-2015-preview-${BUILD_NUMBER}.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "build/delivery/Ruta-Colombia-2015-preview-${BUILD_NUMBER}.apk"
+          cd build/delivery
+          sha256sum ./*.apk > SHA256SUMS.txt
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ruta-Colombia-2015-APK-${{ github.run_number }}
+          path: ruta-colombia/build/delivery/*
+          if-no-files-found: error
+      - name: Upload validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ruta-Colombia-2015-checks-${{ github.run_number }}
+          path: |
+            ruta-colombia/app/build/reports/
+            ruta-colombia/app/build/test-results/
+          if-no-files-found: ignore
+      - name: Publish direct preview APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > build/delivery/release-notes.md <<'NOTES'
+          Base jugable de la fase 1 de Ruta Colombia 2015, con Google Filament.
+
+          Descargar el archivo APK de Assets, no los ZIP de código fuente.
+          Android 8+, ARM64 o x86_64, OpenGL ES 3.0.
+
+          Tramo procedural de pruebas de 3 km, controles multitáctiles, cámaras,
+          física inicial y perfiles Ultra/Alto. No es todavía la ruta histórica
+          completa ni el acabado fotorealista final. Compilación de depuración.
+          Tests y lint verificados en este workflow. Rendimiento en teléfono
+          pendiente de medición. Ver ruta-colombia/docs/TRES_FASES.md.
+          NOTES
+          gh release create "ruta-colombia-ci-${BUILD_NUMBER}" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Ruta Colombia 2015 · Preview ${BUILD_NUMBER}" \
+            --prerelease --latest=false \
+            --notes-file build/delivery/release-notes.md \
+            "build/delivery/Ruta-Colombia-2015-preview-${BUILD_NUMBER}.apk" \
+            build/delivery/SHA256SUMS.txt

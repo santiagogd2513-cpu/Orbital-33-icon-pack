@@ -1,0 +1,38 @@
+package co.rutacolombia.sim;
+import org.junit.Test;
+import static org.junit.Assert.*;
+public class VehicleTest {
+    private Vehicle flatCar() { Vehicle v = new Vehicle(); v.z = -500; v.x = Road.center(500) + 1.8; v.yaw = 0; return v; }
+    @Test public void brakesDoNotInstantlyStopOrSelectReverse() {
+        Vehicle v = flatCar(); v.speed = 22; v.brake = 1; v.step(1.0/120);
+        assertTrue(v.speed > 21.7); assertFalse(v.reverse);
+        for (int i=0;i<600;i++) v.step(1.0/120);
+        assertEquals(0, v.speed, .001);
+    }
+    @Test public void wetSurfaceNeedsMoreStoppingDistance() {
+        Vehicle a=flatCar(), b=flatCar(); a.speed=b.speed=20; a.brake=b.brake=1; b.wet=true;
+        for(int i=0;i<600;i++) { a.step(1.0/120); b.step(1.0/120); }
+        assertTrue(b.distance > a.distance * 1.12);
+    }
+    @Test public void directionCanOnlyChangeWhileStopped() {
+        Vehicle v=flatCar(); v.speed=8; v.toggleReverse(); assertFalse(v.reverse);
+        v.speed=0; v.toggleReverse(); assertTrue(v.reverse);
+        v.throttle=1; for(int i=0;i<120;i++) v.step(1.0/120);
+        assertTrue(v.speed < -1);
+    }
+    @Test public void steeringRemainsFiniteAndMovesCar() {
+        Vehicle v=flatCar(); v.throttle=1; v.steering=.4f;
+        for(int i=0;i<1200;i++) v.step(1.0/120);
+        assertTrue(Double.isFinite(v.x)); assertTrue(Double.isFinite(v.yaw)); assertTrue(v.distance>10);
+    }
+    @Test public void pauseClearsAllControls() {
+        Vehicle v=new Vehicle(); v.throttle=v.brake=v.steering=1; v.clearInputs();
+        assertEquals(0, v.throttle, 0); assertEquals(0, v.brake, 0); assertEquals(0, v.steering, 0);
+    }
+    @Test public void physicsConvergesWhenStepIsHalved() {
+        Vehicle a=flatCar(), b=flatCar(); a.throttle=b.throttle=.65f;
+        for(int i=0;i<240;i++) a.step(1.0/120);
+        for(int i=0;i<480;i++) b.step(1.0/240);
+        assertEquals(a.speed,b.speed,.06); assertEquals(a.z,b.z,.1);
+    }
+}

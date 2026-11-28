@@ -1,0 +1,23 @@
+material {
+    name : ColombianSurface,
+    shadingModel : lit,
+    parameters : [
+        { type : float3, name : tint },
+        { type : float, name : roughness },
+        { type : float, name : metallic },
+        { type : float, name : grain },
+        { type : float, name : coat }
+    ]
+}
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        vec3 p = getWorldPosition();
+        float n = fract(sin(dot(floor(p * 95.0), vec3(12.9898,78.233,39.425))) * 43758.5453);
+        material.baseColor = vec4(materialParams.tint * (1.0 - materialParams.grain * n), 1.0);
+        material.roughness = materialParams.roughness;
+        material.metallic = materialParams.metallic;
+        material.clearCoat = materialParams.coat;
+        material.clearCoatRoughness = 0.12;
+    }
+}

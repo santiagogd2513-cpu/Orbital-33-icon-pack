@@ -1,0 +1,10 @@
+{
+  "name": "Bogotá–Medellín",
+  "year": 2015,
+  "status": "historical_corridor_reference_not_driveable_map",
+  "source": "https://mintransporte.gov.co/publicaciones/4132/sector-transporte-lanza-plan-de-seguridad-vial-para-semana-santa/",
+  "source_date": "2015-03-27",
+  "corridor": ["Bogotá", "La Vega", "Villeta", "Guaduas", "Honda", "La Dorada", "Puerto Triunfo", "Doradal", "El Santuario", "Guarne", "Medellín"],
+  "geometry": null,
+  "note": "Orden invertido del itinerario oficial Medellín–Bogotá. Identifica un corredor, no demuestra paso por cada casco urbano. La geometría y el inventario vial de 2015 deben verificarse por sector."
+}

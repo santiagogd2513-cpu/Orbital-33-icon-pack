@@ -1,3 +1,15 @@
+# Proyecto de esta rama: Ruta Colombia 2015
+
+Simulador Android Bogotá–Medellín con Google Filament.
+
+- [Juego y compilación](ruta-colombia/README.md)
+- [Plan de tres fases](ruta-colombia/docs/TRES_FASES.md)
+- [Workflow Android](.github/workflows/ruta-colombia.yml)
+
+Estado: base inicial de la fase 1. El tramo de pruebas es provisional.
+
+---
+
 # Orbital 33 Icon Pack
 
 Paquete de iconos 3D para Samsung Theme Park y launchers compatibles.
