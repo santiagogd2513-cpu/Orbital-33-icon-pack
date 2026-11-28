@@ -30,10 +30,10 @@ func _physics_process(delta: float) -> void:
 func _push_audio(delta: float) -> void:
 	if playback == null: return
 	var frames := min(playback.get_frames_available(), 256)
-	var frequency := 38.0 + velocity.length() * 2.5
+	var frequency: float = 38.0 + velocity.length() * 2.5
 	for i in range(frames):
 		audio_phase = fmod(audio_phase + frequency * delta / max(1.0, float(frames)), 1.0)
-		var sample := (sin(audio_phase * TAU) * .22 + sin(audio_phase * TAU * 2.0) * .09) * (0.45 + min(1.0, velocity.length() / 30.0))
+		var sample: float = (sin(audio_phase * TAU) * .22 + sin(audio_phase * TAU * 2.0) * .09) * (0.45 + minf(1.0, velocity.length() / 30.0))
 		playback.push_frame(Vector2(sample, sample))
 
 func off_road() -> bool:
