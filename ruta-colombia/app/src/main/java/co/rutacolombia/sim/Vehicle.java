@@ -3,15 +3,17 @@ package co.rutacolombia.sim;
 /** SI units. Smooth kinematic bicycle steering with a friction-limited force model. */
 public final class Vehicle {
     public double x, z, yaw, speed, steer, rpm = 850, distance;
+    public double yOffset, verticalSpeed;
     public int gear = 1;
-    public boolean reverse, wet;
+    public boolean reverse, wet, airborne;
     public float throttle, brake, steering;
     public static final double MASS = 1680, WHEELBASE = 2.72;
     private static final double[] RATIOS = {0, 3.80, 2.20, 1.52, 1.12, .86};
     public Vehicle() { reset(); }
     public void reset() {
         x = Road.center(18) + 1.85; z = -18; yaw = Road.heading(18);
-        speed = steer = distance = 0; gear = 1; rpm = 850; reverse = false; clearInputs();
+        speed = steer = distance = yOffset = verticalSpeed = 0; gear = 1; rpm = 850;
+        reverse = false; airborne = false; clearInputs();
     }
     public void clearInputs() { throttle = brake = steering = 0; }
     public void toggleReverse() { if (Math.abs(speed) < .5) { reverse = !reverse; gear = 1; } }
@@ -56,8 +58,25 @@ public final class Vehicle {
         yaw += yawRate * dt;
         x += Math.sin(yaw) * speed * dt;
         z -= Math.cos(yaw) * speed * dt;
+        updateJump(dt);
         distance += Math.abs(speed) * dt;
         // Only the preview has an end. It stops the vehicle and offers a restart in the HUD.
         if (-z > Road.LENGTH - 15 || -z < 4) { speed = 0; throttle = 0; }
     }
+    private void updateJump(double dt) {
+        double ground = Road.ground(x, z);
+        double ahead = Road.ground(x + Math.sin(yaw) * 4.5, z - Math.cos(yaw) * 4.5);
+        if (!airborne && speed > 22 && ground - ahead > .25) {
+            airborne = true;
+            verticalSpeed = Math.min(13, Math.max(3.5, speed * .20 + (ground - ahead) * .65));
+        }
+        if (airborne) {
+            yOffset += verticalSpeed * dt;
+            verticalSpeed -= 9.81 * dt;
+            if (yOffset <= 0 && verticalSpeed < 0) {
+                yOffset = 0; verticalSpeed = 0; airborne = false;
+            }
+        } else { yOffset = 0; verticalSpeed = 0; }
+    }
+    public double worldY() { return Road.ground(x, z) + yOffset; }
 }

@@ -47,4 +47,17 @@ public class VehicleTest {
         for(int i=0;i<480;i++) b.step(1.0/240);
         assertEquals(a.speed,b.speed,.06); assertEquals(a.z,b.z,.1);
     }
+    @Test public void crestLaunchesAndLandsWithoutStickingToRoad() {
+        Vehicle v=flatCar(); v.speed=36;
+        double crest=370;
+        for(double s=40;s<2000;s+=.5) {
+            if(Road.elevation(s)-Road.elevation(s+4.5)>.25) { crest=s; break; }
+        }
+        v.z=-crest; v.x=Road.center(crest)+1.8; v.yaw=Road.heading(crest);
+        boolean sawAir=false;
+        for(int i=0;i<600;i++) { v.step(1.0/120); sawAir|=v.airborne; }
+        assertTrue("high-speed crest should launch",sawAir);
+        assertFalse("vehicle should eventually land",v.airborne);
+        assertEquals(0,v.yOffset,.001);
+    }
 }

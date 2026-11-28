@@ -52,10 +52,11 @@ final class DrivingRenderer {
         skyTexture=KTX1Loader.INSTANCE.createTexture(engine,asset(context,"environment/andes_skybox.ktx"),new KTX1Loader.Options());
         sky=new Skybox.Builder().environment(skyTexture).intensity(18000).showSun(true).build(engine);scene.setSkybox(sky);
         grading=new ColorGrading.Builder().quality(ColorGrading.QualityLevel.ULTRA)
-            .toneMapping(ColorGrading.ToneMapping.ACES).contrast(1.04f).saturation(1.04f).build(engine);
+            .toneMapping(ColorGrading.ToneMapping.ACES).contrast(1.18f).saturation(1.16f)
+            .vibrance(1.08f).build(engine);
         view.setColorGrading(grading);
         sun=EntityManager.get().create();
-        new LightManager.Builder(LightManager.Type.SUN).color(1,.96f,.88f).intensity(130000)
+        new LightManager.Builder(LightManager.Type.SUN).color(1,1,1).intensity(150000)
             .direction(.55f,-.65f,-.42f).castShadows(true).sunAngularRadius(1).build(engine,sun);
         scene.addEntity(sun);
         asphalt=mat(.10f,.115f,.12f,.9f,0,.25f,0);
@@ -180,7 +181,7 @@ final class DrivingRenderer {
         view.setAntiAliasing(com.google.android.filament.View.AntiAliasing.FXAA);
         var bloom=new com.google.android.filament.View.BloomOptions();bloom.enabled=true;bloom.strength=.08f;bloom.resolution=maximum?512:256;view.setBloomOptions(bloom);
         var ssr=new com.google.android.filament.View.ScreenSpaceReflectionsOptions();ssr.enabled=maximum;ssr.maxDistance=100;ssr.stride=1;view.setScreenSpaceReflectionsOptions(ssr);
-        var fog=new com.google.android.filament.View.FogOptions();fog.enabled=true;fog.distance=420;fog.density=.00045f;fog.color=new float[]{.60f,.70f,.75f};view.setFogOptions(fog);
+        var fog=new com.google.android.filament.View.FogOptions();fog.enabled=true;fog.distance=650;fog.density=.00022f;fog.color=new float[]{.67f,.75f,.78f};view.setFogOptions(fog);
         var quality=new com.google.android.filament.View.RenderQuality();quality.hdrColorBuffer=com.google.android.filament.View.QualityLevel.ULTRA;view.setRenderQuality(quality);
         var shadows=new LightManager.ShadowOptions();shadows.mapSize=maximum?4096:2048;shadows.shadowCascades=4;
         shadows.shadowFar=650;shadows.stable=true;shadows.screenSpaceContactShadows=maximum;
@@ -190,7 +191,7 @@ final class DrivingRenderer {
     boolean render(Vehicle car,long time,double dt) {
         if(!ui.isReadyToRender() || swapChain==null) return false;
         asphalt.setParameter("roughness",car.wet?.24f:.90f);asphalt.setParameter("coat",car.wet?.8f:0);
-        float y=(float)Road.ground(car.x,car.z);
+        float y=(float)car.worldY();
         android.opengl.Matrix.setIdentityM(carTransform,0);
         android.opengl.Matrix.translateM(carTransform,0,(float)car.x,y,(float)car.z);
         android.opengl.Matrix.rotateM(carTransform,0,(float)-Math.toDegrees(car.yaw),0,1,0);

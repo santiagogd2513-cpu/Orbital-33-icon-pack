@@ -11,6 +11,7 @@ import java.util.Locale;
 
 public final class MainActivity extends Activity implements Choreographer.FrameCallback {
     final Vehicle vehicle = new Vehicle();
+    private Soundscape soundscape;
     DrivingRenderer graphics;
     private DrivingHud hud;
     boolean paused=true;
@@ -30,6 +31,7 @@ public final class MainActivity extends Activity implements Choreographer.FrameC
         restore();
         try {
             graphics=new DrivingRenderer(this,surface);
+            soundscape=new Soundscape();
             graphics.setQuality(getPreferences(MODE_PRIVATE).getBoolean("ultra",true));
             hud=new DrivingHud(this);root.addView(hud,new FrameLayout.LayoutParams(-1,-1));
         } catch(Exception | LinkageError error) {
@@ -47,10 +49,12 @@ public final class MainActivity extends Activity implements Choreographer.FrameC
     @Override public void onWindowFocusChanged(boolean focused) { super.onWindowFocusChanged(focused);if(focused)immersive();else { paused=true;vehicle.clearInputs(); } }
     @Override protected void onResume() {
         super.onResume();active=true;previous=0;accumulator=0;fpsStart=0;frames=0;
+        if(soundscape!=null)soundscape.start();
         scheduler.removeFrameCallback(this);scheduler.postFrameCallback(this);
     }
     @Override protected void onPause() {
-        active=false;scheduler.removeFrameCallback(this);paused=true;vehicle.clearInputs();save();super.onPause();
+        active=false;scheduler.removeFrameCallback(this);paused=true;vehicle.clearInputs();
+        if(soundscape!=null)soundscape.stop();save();super.onPause();
     }
     @Override protected void onDestroy() { scheduler.removeFrameCallback(this);if(graphics!=null)graphics.destroy();super.onDestroy(); }
     @Override public void doFrame(long nanos) {
@@ -62,6 +66,7 @@ public final class MainActivity extends Activity implements Choreographer.FrameC
             accumulator+=elapsed;
             while(accumulator>=1.0/120) { vehicle.step(1.0/120);accumulator-=1.0/120; }
         } else accumulator=0;
+        if(soundscape!=null)soundscape.update(vehicle);
         if(graphics.render(vehicle,nanos,elapsed))frames++;
         if(fpsStart==0)fpsStart=nanos;
         if(nanos-fpsStart>=500_000_000L) {fps=(float)(frames*1e9/(nanos-fpsStart));frames=0;fpsStart=nanos;}

@@ -2,7 +2,7 @@
 
 Simulador Android en desarrollo con **Google Filament 1.81.0**. Proyecto independiente en `ruta-colombia/`, dentro de la rama `codex/nuevo-proyecto-20261127-bdyh7f` del repositorio Orbital-33-icon-pack.
 
-**Estado: fase 1 cerrada técnicamente y fase 2 integrada en una primera entrega jugable.** Incluye un corredor condensado de 24 km con seis sectores históricos, coche con cabina interior, cámaras, controles multitáctiles, pausa, guardado de posición y perfiles Ultra/Alto. La geometría sigue siendo procedural y debe sustituirse por activos georreferenciados licenciados para alcanzar el fotorealismo final. El plan tiene exactamente [tres fases grandes](docs/TRES_FASES.md).
+**Estado: fase 1 cerrada técnicamente y fase 2 integrada en una primera entrega jugable.** Incluye un corredor condensado de 24 km con seis sectores históricos, coche con cabina interior, audio procedural, saltos con gravedad y aterrizaje, cámaras, controles multitáctiles, pausa, guardado de posición y perfiles Ultra/Alto. La geometría sigue siendo procedural y debe sustituirse por activos georreferenciados licenciados para alcanzar el fotorealismo final. El plan tiene exactamente [tres fases grandes](docs/TRES_FASES.md).
 
 ## Ejecutar y compilar
 
@@ -33,11 +33,13 @@ GitHub Actions ejecuta la regeneración, verificaciones, tests de física y Andr
 
 El frenado, la dirección y las pendientes usan metros, segundos y kilogramos, con actualización fija a 120 Hz. El modelo actual es de bicicleta, con fuerza motriz, caja automática, resistencia aerodinámica, rodadura y límite de adherencia. **No incluye aún suspensión por rueda, deformación ni colisiones con la decoración.** El coche sigue la altura del terreno: no hay dinámica vertical completa.
 
-## Renderizado real implementado
+## Renderizado y audio implementados
 
-Filament OpenGL, materiales lit PBR con metallic/roughness/clear coat, entorno HDR original con IBL especular y difusa, sol de 100 000 lux, exposición física fija, tone mapping ACES, SSAO, bloom, niebla y sombras en cascada. Ultra activa SSR, TAA, SSAO completo y sombras de 4096 con cuatro cascadas; Alto reduce esos costes. Se renderiza a resolución de pantalla, sin declarar 4K cuando no lo es. SSR solo refleja información visible en pantalla; IBL no equivale a iluminación global dinámica. No se promete una tasa de FPS antes de medir teléfonos reales.
+Filament OpenGL, materiales lit PBR con metallic/roughness/clear coat, entorno HDR original con IBL especular y difusa, sol blanco de 150 000 lux al mediodía, exposición física fija, tone mapping ACES, contraste y saturación reforzados, SSAO, bloom, niebla y sombras en cascada. Ultra activa SSR, TAA, SSAO completo y sombras de 4096 con cuatro cascadas; Alto reduce esos costes. El perfil solar queda preparado para variar de blanco al mediodía a cálido por la mañana/tarde y naranja al amanecer/atardecer. Se renderiza a resolución de pantalla, sin declarar 4K cuando no lo es. SSR solo refleja información visible en pantalla; IBL no equivale a iluminación global dinámica. No se promete una tasa de FPS antes de medir teléfonos reales.
 
-El escenario procedural sirve para validar estos sistemas. Montañas, vegetación, casas y vehículo tienen formas provisionales. El fotorealismo exige sustituirlos por modelos y superficies detalladas, trabajo de la fase 2 y del acabado de la fase 3.
+El audio se sintetiza en tiempo real con `AudioTrack`: armónicos de motor ligados a RPM, viento ligado a velocidad y rodadura de neumáticos. No depende de música ni muestras descargadas y se detiene al pausar la actividad.
+
+El escenario procedural sirve para validar estos sistemas. Montañas, vegetación, casas y vehículo tienen formas provisionales. El coche ahora abandona el contacto con el terreno al superar una cresta a velocidad alta, aplica gravedad y vuelve a aterrizar. El fotorealismo exige sustituirlos por modelos y superficies detalladas, trabajo de la fase 2 y del acabado de la fase 3.
 
 ## Referencias y derechos
 
