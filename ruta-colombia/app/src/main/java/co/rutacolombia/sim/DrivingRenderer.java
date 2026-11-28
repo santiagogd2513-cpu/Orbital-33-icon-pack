@@ -34,6 +34,9 @@ final class DrivingRenderer {
     private boolean cameraReady;
     boolean ultra = true;
     int cameraMode;
+    private long lastQualityCheck;
+    private double frameTimeEma;
+    private int slowFrames, fastFrames;
 
     DrivingRenderer(Context context, SurfaceView surface) throws IOException {
         Filament.init(); Utils.INSTANCE.init();
@@ -109,10 +112,14 @@ final class DrivingRenderer {
         for(int chunk=0;chunk<24;chunk++) {
             double start=chunk*1000;
             Mesh ground=new Mesh(),road=new Mesh(),lines=new Mesh(),center=new Mesh(),trees=new Mesh(),trunks=new Mesh(),rail=new Mesh();
-            for(double s=start;s<start+1000;s+=20) {
-                for(double x=-600;x<600;x+=25) {
-                    ground.quad(Mesh.p(x,Road.terrain(x,-s),-s),Mesh.p(x+15,Road.terrain(x+15,-s),-s),
-                        Mesh.p(x+15,Road.terrain(x+15,-s-10),-s-10),Mesh.p(x,Road.terrain(x,-s-10),-s-10));
+            // Dense geometry is kept close to the car; distant sectors use a contiguous,
+            // coarser grid. The old 25x20 loop made 10 m holes between tiles, which showed
+            // the pale clear color as a white checkerboard at speed.
+            int gridX=chunk<8?25:50, gridS=chunk<8?20:40;
+            for(double s=start;s<start+1000;s+=gridS) {
+                for(double x=-600;x<600;x+=gridX) {
+                    ground.quad(Mesh.p(x,Road.terrain(x,-s),-s),Mesh.p(x+gridX,Road.terrain(x+gridX,-s),-s),
+                        Mesh.p(x+gridX,Road.terrain(x+gridX,-s-gridS),-s-gridS),Mesh.p(x,Road.terrain(x,-s-gridS),-s-gridS));
                 }
             }
             for(double s=start;s<start+1000;s+=4) {
@@ -123,13 +130,14 @@ final class DrivingRenderer {
                     rail.box(x-5.1,y+.65,-s,.12,.25,8.1); rail.box(x-5.1,y+.35,-s,.12,.7,.12);
                 }
             }
-            for(int t=0;t<75;t++) {
+            int treeCount=chunk<8?75:24;
+            for(int t=0;t<treeCount;t++) {
                 double s=start+random.nextDouble()*1000;
                 double x=Road.center(s)+(random.nextBoolean()?1:-1)*(10+random.nextDouble()*320);
                 double y=Road.terrain(x,-s),h=4+random.nextDouble()*10;
                 trunks.box(x,y+h*.35,-s,.35,h*.7,.35);
-                trees.cone(x,y+h*.35,-s,h*.38,h*.8,8);
-                trees.cone(x,y+h*.60,-s,h*.28,h*.65,8);
+                trees.cone(x,y+h*.35,-s,h*.38,h*.8,chunk<8?12:8);
+                trees.cone(x,y+h*.60,-s,h*.28,h*.65,chunk<8?12:8);
             }
             add(ground,grass,false,false);add(road,asphalt,false,false);add(lines,white,false,false);
             add(center,yellow,false,false);add(trees,leaf,true,false);add(trunks,bark,true,false);add(rail,steel,true,false);
@@ -175,16 +183,17 @@ final class DrivingRenderer {
         ultra=maximum;
         var ao=new com.google.android.filament.View.AmbientOcclusionOptions();ao.enabled=true;
         ao.quality=maximum?com.google.android.filament.View.QualityLevel.ULTRA:com.google.android.filament.View.QualityLevel.HIGH;
-        ao.resolution=maximum?1:.5f;ao.radius=1.2f;view.setAmbientOcclusionOptions(ao);
+        ao.resolution=maximum?.75f:.5f;ao.radius=maximum?1.0f:.8f;view.setAmbientOcclusionOptions(ao);
         var taa=new com.google.android.filament.View.TemporalAntiAliasingOptions();taa.enabled=maximum;view.setTemporalAntiAliasingOptions(taa);
-        var msaa=new com.google.android.filament.View.MultiSampleAntiAliasingOptions();msaa.enabled=true;msaa.sampleCount=4;view.setMultiSampleAntiAliasingOptions(msaa);
-        view.setAntiAliasing(com.google.android.filament.View.AntiAliasing.FXAA);
-        var bloom=new com.google.android.filament.View.BloomOptions();bloom.enabled=true;bloom.strength=.08f;bloom.resolution=maximum?512:256;view.setBloomOptions(bloom);
-        var ssr=new com.google.android.filament.View.ScreenSpaceReflectionsOptions();ssr.enabled=maximum;ssr.maxDistance=100;ssr.stride=1;view.setScreenSpaceReflectionsOptions(ssr);
+        // TAA and 4x MSAA together were spending two anti-aliasing passes on a phone.
+        var msaa=new com.google.android.filament.View.MultiSampleAntiAliasingOptions();msaa.enabled=false;msaa.sampleCount=1;view.setMultiSampleAntiAliasingOptions(msaa);
+        view.setAntiAliasing(com.google.android.filament.View.AntiAliasing.NONE);
+        var bloom=new com.google.android.filament.View.BloomOptions();bloom.enabled=maximum;bloom.strength=.07f;bloom.resolution=256;view.setBloomOptions(bloom);
+        var ssr=new com.google.android.filament.View.ScreenSpaceReflectionsOptions();ssr.enabled=maximum;ssr.maxDistance=35;ssr.stride=2;view.setScreenSpaceReflectionsOptions(ssr);
         var fog=new com.google.android.filament.View.FogOptions();fog.enabled=true;fog.distance=650;fog.density=.00022f;fog.color=new float[]{.67f,.75f,.78f};view.setFogOptions(fog);
         var quality=new com.google.android.filament.View.RenderQuality();quality.hdrColorBuffer=com.google.android.filament.View.QualityLevel.ULTRA;view.setRenderQuality(quality);
-        var shadows=new LightManager.ShadowOptions();shadows.mapSize=maximum?4096:2048;shadows.shadowCascades=4;
-        shadows.shadowFar=650;shadows.stable=true;shadows.screenSpaceContactShadows=maximum;
+        var shadows=new LightManager.ShadowOptions();shadows.mapSize=maximum?2048:1024;shadows.shadowCascades=maximum?3:2;
+        shadows.shadowFar=maximum?420:260;shadows.stable=true;shadows.screenSpaceContactShadows=maximum;
         engine.getLightManager().setShadowOptions(engine.getLightManager().getInstance(sun),shadows);
     }
     void resetCamera() { cameraReady=false; }
@@ -205,7 +214,22 @@ final class DrivingRenderer {
         double alpha=cameraReady?1-Math.exp(-8*Math.max(.001,dt)):1;
         cameraX+=(tx-cameraX)*alpha;cameraY+=(ty-cameraY)*alpha;cameraZ+=(tz-cameraZ)*alpha;cameraReady=true;
         camera.lookAt(cameraX,cameraY,cameraZ,car.x+dx*18,y+1.22,car.z+dz*18,0,1,0);
-        if(renderer.beginFrame(swapChain,time)) { renderer.render(view);renderer.endFrame();return true; } return false;
+        long begin=System.nanoTime();
+        if(renderer.beginFrame(swapChain,time)) {
+            renderer.render(view);renderer.endFrame();
+            double frameMs=(System.nanoTime()-begin)/1_000_000.0;
+            frameTimeEma=frameTimeEma==0?frameMs:frameTimeEma*.92+frameMs*.08;
+            if(frameMs>28) { slowFrames++; fastFrames=0; }
+            else if(frameMs<18) { fastFrames++; slowFrames=0; }
+            else { slowFrames=0; fastFrames=0; }
+            long now=System.nanoTime();
+            if(now-lastQualityCheck>1_000_000_000L) {
+                if(slowFrames>=20 && ultra) { setQuality(false); slowFrames=0; }
+                else if(fastFrames>=180 && !ultra) { setQuality(true); fastFrames=0; }
+                lastQualityCheck=now;
+            }
+            return true;
+        } return false;
     }
     void destroy() {
         ui.detach();view.setScene(null);view.setCamera(null);view.setColorGrading(null);
