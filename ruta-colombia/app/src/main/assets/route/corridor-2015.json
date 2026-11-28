@@ -1,10 +1,18 @@
 {
   "name": "Bogotá–Medellín",
   "year": 2015,
-  "status": "historical_corridor_reference_not_driveable_map",
+  "status": "condensed_playable_corridor_by_historical_sector",
   "source": "https://mintransporte.gov.co/publicaciones/4132/sector-transporte-lanza-plan-de-seguridad-vial-para-semana-santa/",
   "source_date": "2015-03-27",
-  "corridor": ["Bogotá", "La Vega", "Villeta", "Guaduas", "Honda", "La Dorada", "Puerto Triunfo", "Doradal", "El Santuario", "Guarne", "Medellín"],
-  "geometry": null,
-  "note": "Orden invertido del itinerario oficial Medellín–Bogotá. Identifica un corredor, no demuestra paso por cada casco urbano. La geometría y el inventario vial de 2015 deben verificarse por sector."
+  "corridor": ["Bogotá", "El Rosal", "La Vega", "Sasaima", "Villeta", "Guaduas", "Honda", "La Dorada", "Puerto Triunfo", "Doradal", "Río Claro", "Cocorná", "El Santuario", "Marinilla", "Rionegro", "Guarne", "Medellín"],
+  "geometry": "procedural_condensed_24_km",
+  "sectors": [
+    {"name":"Sabana de Bogotá","from_km":0,"to_km":2.5,"biome":"highland","features":["mountain horizon","farm fences","cold grassland"]},
+    {"name":"Descenso La Vega–Villeta","from_km":2.5,"to_km":6.0,"biome":"cloud_forest","features":["hairpin bends","rock cuts","guardrails","tropical vegetation"]},
+    {"name":"Guaduas–Honda","from_km":6.0,"to_km":9.5,"biome":"warm_valley","features":["bridges","dry slopes","village houses","toll approach"]},
+    {"name":"Honda–La Dorada–Doradal","from_km":9.5,"to_km":14.0,"biome":"magdalena_valley","features":["river plain","wide curves","freight traffic lay-bys","tropical trees"]},
+    {"name":"Doradal–Cocorná","from_km":14.0,"to_km":19.0,"biome":"humid_mountain","features":["single carriageway","rockfall zones","dense vegetation","bridges"]},
+    {"name":"Santuario–Medellín","from_km":19.0,"to_km":24.0,"biome":"andean_highland","features":["double-lane approach","farm buildings","city haze","mountain ridges"]}
+  ],
+  "note": "Orden invertido del itinerario oficial Medellín–Bogotá. El juego condensa los sectores para la primera entrega jugable; no presenta esta geometría procedural como un levantamiento topográfico exacto."
 }

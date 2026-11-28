@@ -48,14 +48,14 @@ final class DrivingRenderer {
         KTX1Loader.IndirectLightBundle lightBundle=KTX1Loader.INSTANCE.createIndirectLight(engine,asset(context,"environment/andes_ibl.ktx"),new KTX1Loader.Options());
         ibl=lightBundle.getIndirectLight(); iblTexture=lightBundle.getCubemap();
         if(ibl==null || iblTexture==null) throw new IOException("Entorno HDR inválido");
-        ibl.setIntensity(28000); scene.setIndirectLight(ibl);
+        ibl.setIntensity(18000); scene.setIndirectLight(ibl);
         skyTexture=KTX1Loader.INSTANCE.createTexture(engine,asset(context,"environment/andes_skybox.ktx"),new KTX1Loader.Options());
-        sky=new Skybox.Builder().environment(skyTexture).intensity(28000).showSun(true).build(engine);scene.setSkybox(sky);
+        sky=new Skybox.Builder().environment(skyTexture).intensity(18000).showSun(true).build(engine);scene.setSkybox(sky);
         grading=new ColorGrading.Builder().quality(ColorGrading.QualityLevel.ULTRA)
             .toneMapping(ColorGrading.ToneMapping.ACES).contrast(1.04f).saturation(1.04f).build(engine);
         view.setColorGrading(grading);
         sun=EntityManager.get().create();
-        new LightManager.Builder(LightManager.Type.SUN).color(1,.94f,.84f).intensity(100000)
+        new LightManager.Builder(LightManager.Type.SUN).color(1,.96f,.88f).intensity(130000)
             .direction(.55f,-.65f,-.42f).castShadows(true).sunAngularRadius(1).build(engine,sun);
         scene.addEntity(sun);
         asphalt=mat(.10f,.115f,.12f,.9f,0,.25f,0);
@@ -105,25 +105,25 @@ final class DrivingRenderer {
         MaterialInstance bark=mat(.26f,.19f,.13f,1,0,.2f,0),steel=mat(.57f,.60f,.59f,.38f,.8f,.06f,0);
         MaterialInstance roof=mat(.42f,.17f,.09f,.95f,0,.18f,0);
         Random random=new Random(2015);
-        for(int chunk=0;chunk<12;chunk++) {
-            double start=chunk*250;
+        for(int chunk=0;chunk<24;chunk++) {
+            double start=chunk*1000;
             Mesh ground=new Mesh(),road=new Mesh(),lines=new Mesh(),center=new Mesh(),trees=new Mesh(),trunks=new Mesh(),rail=new Mesh();
-            for(double s=start;s<start+250;s+=10) {
-                for(double x=-600;x<600;x+=15) {
+            for(double s=start;s<start+1000;s+=20) {
+                for(double x=-600;x<600;x+=25) {
                     ground.quad(Mesh.p(x,Road.terrain(x,-s),-s),Mesh.p(x+15,Road.terrain(x+15,-s),-s),
                         Mesh.p(x+15,Road.terrain(x+15,-s-10),-s-10),Mesh.p(x,Road.terrain(x,-s-10),-s-10));
                 }
             }
-            for(double s=start;s<start+250;s+=2) {
-                strip(road,s,2,-4.3,4.3,.02);strip(lines,s,2,-3.6,-3.48,.045);strip(lines,s,2,3.48,3.6,.045);
-                strip(center,s,2,-.19,-.07,.05);strip(center,s,2,.07,.19,.05);
+            for(double s=start;s<start+1000;s+=4) {
+                strip(road,s,4,-4.3,4.3,.02);strip(lines,s,4,-3.6,-3.48,.045);strip(lines,s,4,3.48,3.6,.045);
+                strip(center,s,4,-.19,-.07,.05);strip(center,s,4,.07,.19,.05);
                 if(((int)s)%8==0) {
                     double x=Road.center(s),y=Road.elevation(s);
                     rail.box(x-5.1,y+.65,-s,.12,.25,8.1); rail.box(x-5.1,y+.35,-s,.12,.7,.12);
                 }
             }
             for(int t=0;t<75;t++) {
-                double s=start+random.nextDouble()*250;
+                double s=start+random.nextDouble()*1000;
                 double x=Road.center(s)+(random.nextBoolean()?1:-1)*(10+random.nextDouble()*320);
                 double y=Road.terrain(x,-s),h=4+random.nextDouble()*10;
                 trunks.box(x,y+h*.35,-s,.35,h*.7,.35);
@@ -137,10 +137,15 @@ final class DrivingRenderer {
                 house.box(x,y+2,-s,10,4,7);roofs.box(x,y+4.2,-s,11,.5,8);
                 add(house,white,true,false);add(roofs,roof,true,false);
             }
+            if (chunk % 4 == 0) {
+                Mesh marker=new Mesh(); double s=start+520, x=Road.center(s)+7, y=Road.ground(x,-s);
+                marker.box(x,y+2.1,-s,.12,4.2,2.5); marker.box(x,y+4.1,-s,.18,.28,2.7);
+                add(marker,steel,true,false);
+            }
         }
     }
     private void makeCar() {
-        Mesh body=new Mesh(),windows=new Mesh(),rubber=new Mesh(),chrome=new Mesh(),lamps=new Mesh(),tail=new Mesh();
+        Mesh body=new Mesh(),windows=new Mesh(),rubber=new Mesh(),chrome=new Mesh(),lamps=new Mesh(),tail=new Mesh(),interior=new Mesh();
         body.box(0,.82,0,1.88,.65,4.5);body.box(0,1.35,.15,1.68,.65,2.35);
         body.box(0,.65,-2.22,1.8,.25,.2);body.box(0,.65,2.22,1.8,.25,.2);
         windows.box(0,1.43,-1.04,1.52,.43,.035);windows.box(0,1.43,1.34,1.52,.43,.035);
@@ -154,12 +159,16 @@ final class DrivingRenderer {
         lamps.box(-.65,.9,-2.265,.46,.19,.02);lamps.box(.65,.9,-2.265,.46,.19,.02);
         tail.box(-.65,.9,2.265,.40,.18,.02);tail.box(.65,.9,2.265,.40,.18,.02);
         chrome.box(0,.75,-2.285,.68,.2,.015);chrome.box(0,.72,2.285,.5,.16,.015);
+        interior.box(0,1.02,-.55,1.45,.18,.62); interior.box(0,.83,.40,.46,.20,.95);
+        interior.box(-.50,1.18,-.66,.10,.30,.25); interior.box(.50,1.18,-.66,.10,.30,.25);
+        interior.wheel(-.54,1.24,-.80,.22,.08);
         add(body,mat(.06f,.20f,.32f,.25f,.65f,.015f,1),true,true);
         add(windows,mat(.08f,.14f,.18f,.09f,.25f,0,1),true,true);
         add(rubber,mat(.035f,.035f,.035f,.96f,0,.1f,0),true,true);
         add(chrome,mat(.7f,.71f,.72f,.2f,1,0,0),true,true);
         add(lamps,mat(1,.96f,.76f,.18f,.15f,0,1),false,true);
         add(tail,mat(.72f,.025f,.01f,.2f,.1f,0,1),false,true);
+        add(interior,mat(.035f,.045f,.050f,.82f,0,.10f,0),false,true);
     }
     void setQuality(boolean maximum) {
         ultra=maximum;
@@ -171,7 +180,7 @@ final class DrivingRenderer {
         view.setAntiAliasing(com.google.android.filament.View.AntiAliasing.FXAA);
         var bloom=new com.google.android.filament.View.BloomOptions();bloom.enabled=true;bloom.strength=.08f;bloom.resolution=maximum?512:256;view.setBloomOptions(bloom);
         var ssr=new com.google.android.filament.View.ScreenSpaceReflectionsOptions();ssr.enabled=maximum;ssr.maxDistance=100;ssr.stride=1;view.setScreenSpaceReflectionsOptions(ssr);
-        var fog=new com.google.android.filament.View.FogOptions();fog.enabled=true;fog.distance=120;fog.density=.0015f;fog.color=new float[]{.50f,.62f,.70f};view.setFogOptions(fog);
+        var fog=new com.google.android.filament.View.FogOptions();fog.enabled=true;fog.distance=420;fog.density=.00045f;fog.color=new float[]{.60f,.70f,.75f};view.setFogOptions(fog);
         var quality=new com.google.android.filament.View.RenderQuality();quality.hdrColorBuffer=com.google.android.filament.View.QualityLevel.ULTRA;view.setRenderQuality(quality);
         var shadows=new LightManager.ShadowOptions();shadows.mapSize=maximum?4096:2048;shadows.shadowCascades=4;
         shadows.shadowFar=650;shadows.stable=true;shadows.screenSpaceContactShadows=maximum;
@@ -189,12 +198,12 @@ final class DrivingRenderer {
         double grade=(Road.ground(car.x+dx,car.z+dz)-Road.ground(car.x-dx,car.z-dz))/2;
         android.opengl.Matrix.rotateM(carTransform,0,(float)Math.toDegrees(Math.atan(grade)),1,0,0);
         for(Mesh.Resource m:carMeshes) engine.getTransformManager().setTransform(engine.getTransformManager().getInstance(m.entity),carTransform);
-        double follow=cameraMode==0?8:cameraMode==1?14:-2.4;
-        double tx=car.x-dx*follow,tz=car.z-dz*follow,ty=y+(cameraMode==0?3.8:cameraMode==1?7:1.5);
+        double follow=cameraMode==0?8:cameraMode==1?14:.25;
+        double tx=car.x-dx*follow,tz=car.z-dz*follow,ty=y+(cameraMode==0?3.8:cameraMode==1?7:1.34);
         ty=Math.max(ty,Road.ground(tx,tz)+1);
         double alpha=cameraReady?1-Math.exp(-8*Math.max(.001,dt)):1;
         cameraX+=(tx-cameraX)*alpha;cameraY+=(ty-cameraY)*alpha;cameraZ+=(tz-cameraZ)*alpha;cameraReady=true;
-        camera.lookAt(cameraX,cameraY,cameraZ,car.x+dx*16,y+1.2,car.z+dz*16,0,1,0);
+        camera.lookAt(cameraX,cameraY,cameraZ,car.x+dx*18,y+1.22,car.z+dz*18,0,1,0);
         if(renderer.beginFrame(swapChain,time)) { renderer.render(view);renderer.endFrame();return true; } return false;
     }
     void destroy() {

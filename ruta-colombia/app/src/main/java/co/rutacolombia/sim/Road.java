@@ -1,13 +1,16 @@
 package co.rutacolombia.sim;
 
-/** A deliberately synthetic 3 km validation section, not surveyed Colombian geography. */
+/** Condensed, continuous route model used by the playable Phase 2 corridor. */
 public final class Road {
-    public static final double LENGTH = 3000;
+    // The real corridor is represented by named sectors in route/corridor-2015.json.
+    // This playable build compresses it to 24 km to keep a phone-friendly preview.
+    public static final double LENGTH = 24000;
     public static double center(double s) {
         return 42 * Math.sin(s / 210) + 22 * Math.sin(s / 91);
     }
     public static double elevation(double s) {
-        return 18 * Math.sin(s / 370) + 6 * Math.sin(s / 140);
+        return 18 * Math.sin(s / 370) + 6 * Math.sin(s / 140)
+                + 8 * Math.sin(s / 1100) + 3 * Math.sin(s / 53);
     }
     public static double heading(double s) {
         return Math.atan2((center(s + .5) - center(s - .5)), 1);

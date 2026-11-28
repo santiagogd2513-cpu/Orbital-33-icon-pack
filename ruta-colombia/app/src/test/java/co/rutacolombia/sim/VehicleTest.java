@@ -25,6 +25,18 @@ public class VehicleTest {
         for(int i=0;i<1200;i++) v.step(1.0/120);
         assertTrue(Double.isFinite(v.x)); assertTrue(Double.isFinite(v.yaw)); assertTrue(v.distance>10);
     }
+    @Test public void steeringProducesContinuousCurvature() {
+        Vehicle v=flatCar(); v.speed=12; v.steering=1;
+        double previousYaw=v.yaw;
+        double previousRate=0;
+        for(int i=0;i<120;i++) {
+            v.step(1.0/120);
+            double rate=(v.yaw-previousYaw)/(1.0/120);
+            assertTrue("yaw rate jumped", Math.abs(rate-previousRate)<1.4);
+            previousRate=rate;previousYaw=v.yaw;
+        }
+        assertTrue(Math.abs(v.yaw)>0.1);
+    }
     @Test public void pauseClearsAllControls() {
         Vehicle v=new Vehicle(); v.throttle=v.brake=v.steering=1; v.clearInputs();
         assertEquals(0, v.throttle, 0); assertEquals(0, v.brake, 0); assertEquals(0, v.steering, 0);

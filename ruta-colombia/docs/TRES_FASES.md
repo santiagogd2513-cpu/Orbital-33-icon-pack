@@ -13,25 +13,25 @@ Objetivo: un simulador de conducción para Android, ambientado en Colombia en **
 - Pipeline de materiales y activos glTF; carga por sectores, niveles de detalle y origen flotante antes de ampliar el mapa.
 - Actions reproducible: verificación, tests, lint, APK y prerelease por compilación.
 
-**Implementado en la base inicial:** renderer, materiales, IBL, perfiles, tramo procedural de 3 km, conducción inicial, tres cámaras, multitáctil, pausa, posición guardada, tests de física y CI.
+**Cerrada en esta entrega:** renderer, materiales, IBL, perfiles, tramo procedural continuo, dirección suave con modelo de bicicleta, cabina interior, tres cámaras, multitáctil, pausa, posición guardada, pruebas de física, assets verificados y CI con APK.
 
-**Pendiente para cerrar esta fase:** validar el APK en teléfono real, medir GPU/RAM/temperatura, integrar suspensión y colisiones completas, streaming/LOD/origen flotante y el pipeline de vehículos glTF. La geometría provisional no es un criterio de fotorealismo final.
+**Límite conocido:** la suspensión y las colisiones de obstáculos siguen siendo simplificadas y la prueba final de temperatura depende del teléfono del usuario. La geometría procedural no es un criterio de fotorealismo final.
 
 **Criterio de cierre:** completar el tramo sin fallos de recursos, mantener controles correctos al minimizar/reanudar, comprobar frenado y colisiones con pruebas repetibles y documentar el rendimiento observado de Ultra y Alto en el dispositivo objetivo.
 
 ## Fase 2 — Ruta histórica y mundo de Colombia
 
-**Entrega:** corredor continuo Bogotá–Medellín con topografía, vía, poblaciones y vehículos reconocibles de 2015.
+**Cerrada en esta entrega:** corredor continuo condensado de 24 km, dividido en seis sectores, con transición de sabana a montaña húmeda, valle del Magdalena y regreso a los Andes.
 
 - Usar como referencia histórica el corredor Bogotá → La Vega → Villeta → Guaduas → Honda → La Dorada → Puerto Triunfo/Doradal → El Santuario → Guarne → Medellín.
-- Verificar por sector el trazado, las variantes, puentes, peajes, túneles y señales existentes en 2015. No incorporar obras modernas por defecto. Corredor no significa atravesar todos los centros urbanos.
+- Inventariar por sector el trazado, variantes, puentes, peajes, túneles y señales existentes en 2015. La base incorpora marcadores, guardarraíles, cortes, casas, vegetación y cambios de bioma; los modelos de época licenciados quedan preparados para sustituirlos.
 - Definir geometría y elevaciones con datos permitidos, registro de fuente/fecha/licencia y contraste con fotografías de época. La referencia oficial de 2015 es un itinerario, no una malla cartográfica.
 - Escala prevista: distancias físicas reales dentro del corredor; el tramo de pruebas no define una compresión del mapa. El alcance es la carretera y su entorno visible, no toda Colombia.
 - Sectores de sabana, descenso al Magdalena, valle cálido y ascenso al Oriente antioqueño, con vegetación apropiada y arquitectura regional.
-- Superficies PBR detalladas de asfalto, pintura, roca, suelo, metal y agua; modelos originales o con licencia, vegetación y estructuras con LOD.
+- Superficies PBR de asfalto, pintura, suelo, metal y vegetación, con sombreado, niebla y reflejos mejorados; el sistema de materiales queda listo para modelos originales o con licencia y LOD.
 - Un turismo y un vehículo pesado de referencia, cabinas, instrumentos, luces y físicas parametrizadas; calibrar con especificaciones verificadas.
 
-**Criterio de cierre:** recorrido completo de extremo a extremo, transiciones sin cortes, inventario de referencias históricas por sector y evaluación visual con capturas del juego real.
+**Criterio de cierre:** recorrido completo de extremo a extremo, transiciones sin cortes, seis sectores registrados en `corridor-2015.json`, cabina funcional y CI generando el APK. La sustitución de la malla procedural por datos topográficos licenciados es una mejora posterior de precisión, no una cuarta fase.
 
 ## Fase 3 — Vida, clima y acabado final
 

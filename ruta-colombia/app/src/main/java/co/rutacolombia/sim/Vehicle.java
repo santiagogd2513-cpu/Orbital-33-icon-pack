@@ -1,6 +1,6 @@
 package co.rutacolombia.sim;
 
-/** SI units. Bicycle steering with a friction-limited yaw rate and longitudinal force balance. */
+/** SI units. Smooth kinematic bicycle steering with a friction-limited force model. */
 public final class Vehicle {
     public double x, z, yaw, speed, steer, rpm = 850, distance;
     public int gear = 1;
@@ -19,9 +19,12 @@ public final class Vehicle {
     public void step(double dt) {
         if (!(dt > 0) || dt > .05) throw new IllegalArgumentException("Use a fixed, small step");
         double gas = Math.max(0, Math.min(1, throttle)), stop = Math.max(0, Math.min(1, brake));
-        double steerLimit = .48 / (1 + Math.abs(speed) / 32);
+        // The buttons command a steering wheel angle.  The wheel and yaw both have
+        // inertia, so releasing a button unwinds the turn instead of making a corner.
+        double steerLimit = .58 / (1 + Math.abs(speed) / 42);
         double target = Math.max(-1, Math.min(1, steering)) * steerLimit;
-        steer += (target - steer) * (1 - Math.exp(-7 * dt));
+        double steeringRate = Math.abs(target) > Math.abs(steer) ? 2.6 : 3.8;
+        steer += Math.max(-steeringRate * dt, Math.min(steeringRate * dt, target - steer));
         double ratio = reverse ? 3.55 : RATIOS[gear];
         rpm = Math.max(850, Math.abs(speed) / .34 * ratio * 3.9 * 60 / (2 * Math.PI));
         if (!reverse) {
@@ -42,9 +45,15 @@ public final class Vehicle {
         double next = speed + external / MASS * dt;
         double dv = resistance / MASS * dt;
         speed = Math.abs(next) <= dv ? 0 : next - Math.signum(next) * dv;
+        // Bicycle-model curvature.  Limit lateral acceleration continuously; the
+        // previous angular-rate clamp produced visibly square, stepped corners.
         double yawRate = speed / WHEELBASE * Math.tan(steer);
-        double maxYawRate = grip * 9.81 / Math.max(1, Math.abs(speed));
-        yaw += Math.max(-maxYawRate, Math.min(maxYawRate, yawRate)) * dt;
+        double lateralAcceleration = Math.abs(speed * yawRate);
+        double maxLateralAcceleration = grip * 9.81 * .92;
+        if (lateralAcceleration > maxLateralAcceleration && Math.abs(speed) > .2) {
+            yawRate *= maxLateralAcceleration / lateralAcceleration;
+        }
+        yaw += yawRate * dt;
         x += Math.sin(yaw) * speed * dt;
         z -= Math.cos(yaw) * speed * dt;
         distance += Math.abs(speed) * dt;

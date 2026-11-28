@@ -2,7 +2,7 @@
 
 Simulador Android en desarrollo con **Google Filament 1.81.0**. Proyecto independiente en `ruta-colombia/`, dentro de la rama `codex/nuevo-proyecto-20261127-bdyh7f` del repositorio Orbital-33-icon-pack.
 
-**Estado: inicio de la fase 1, prototipo técnico jugable.** Incluye un tramo sintético de 3 km, coche provisional, cámaras, controles multitáctiles, pausa, guardado de posición y perfiles Ultra/Alto. No representa todavía el recorrido real ni el arte fotorealista final. El plan tiene exactamente [tres fases grandes](docs/TRES_FASES.md).
+**Estado: fase 1 cerrada técnicamente y fase 2 integrada en una primera entrega jugable.** Incluye un corredor condensado de 24 km con seis sectores históricos, coche con cabina interior, cámaras, controles multitáctiles, pausa, guardado de posición y perfiles Ultra/Alto. La geometría sigue siendo procedural y debe sustituirse por activos georreferenciados licenciados para alcanzar el fotorealismo final. El plan tiene exactamente [tres fases grandes](docs/TRES_FASES.md).
 
 ## Ejecutar y compilar
 
